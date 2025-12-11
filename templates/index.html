@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - Список задач</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Todo List App</h1>
+            <p>Управляйте своими задачами эффективно</p>
+        </header>
+
+        <div class="app-info">
+            <h2>Приложение успешно запущено!</h2>
+            <div class="services">
+                <div class="service">
+                    <h3>Веб-приложение</h3>
+                    <p>Порт: 5000</p>
+                    <p>Статус: <span class="status running">Запущено</span></p>
+                </div>
+                <div class="service">
+                    <h3>База данных</h3>
+                    <p>PostgreSQL: 5434</p>
+                    <p>Имя БД: todo_db</p>
+                </div>
+                <div class="service">
+                    <h3>Админ-панель</h3>
+                    <p>PgAdmin: порт 5050</p>
+                    <p>Email: admin@todo.com</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="todos-section">
+            <h2>Список задач</h2>
+            <div id="todos-container">
+                <div class="loading">Загрузка задач...</div>
+            </div>
+        </div>
+
+        <div class="api-endpoints">
+            <h2>Доступные API endpoints:</h2>
+            <ul>
+                <li><code>GET /api/todos</code> - Получить все задачи</li>
+                <li><code>POST /api/todos</code> - Создать задачу</li>
+                <li><code>PUT /api/todos/{id}</code> - Обновить задачу</li>
+                <li><code>DELETE /api/todos/{id}</code> - Удалить задачу</li>
+                <li><code>GET /health</code> - Проверка здоровья</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>Dockerized Flask Todo App | Python + PostgreSQL + Docker Compose</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/todos')
+                .then(response => response.json())
+                .then(todos => {
+                    const container = document.getElementById('todos-container');
+                    container.innerHTML = '';
+                    
+                    if (todos.length === 0) {
+                        container.innerHTML = '<p class="no-todos">Задач пока нет</p>';
+                        return;
+                    }
+                    
+                    todos.forEach(todo => {
+                        const todoElement = document.createElement('div');
+                        todoElement.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                        todoElement.innerHTML = `
+                            <div class="todo-header">
+                                <h3>${todo.title}</h3>
+                                <span class="todo-status ${todo.completed ? 'completed' : 'pending'}">
+                                    ${todo.completed ? 'Выполнено' : '⏳ В процессе'}
+                                </span>
+                            </div>
+                            <p class="todo-desc">${todo.description || 'Без описания'}</p>
+                            <div class="todo-footer">
+                                <small>Создано: ${new Date(todo.created_at).toLocaleString()}</small>
+                                ${todo.due_date ? `<small>Срок: ${new Date(todo.due_date).toLocaleDateString()}</small>` : ''}
+                            </div>
+                        `;
+                        container.appendChild(todoElement);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading todos:', error);
+                    document.getElementById('todos-container').innerHTML = 
+                        '<p class="error">Ошибка загрузки задач</p>';
+                });
+        });
+    </script>
+</body>
+</html>
